@@ -1,0 +1,758 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard Admisionista - Sistema HCE{% endblock %}
+
+{% block content %}
+<style>
+    /* --- NUEVA IDENTIDAD VISUAL: FOREST & SLATE --- */
+    :root {
+        /* Paleta Principal */
+        --brand-primary: #059669;
+        /* Verde Esmeralda */
+        --brand-dark: #064e3b;
+        /* Verde Bosque Profundo */
+        --brand-light: #d1fae5;
+        /* Verde Menta Suave */
+
+        /* Acentos */
+        --accent-color: #d97706;
+        /* Ámbar para acciones importantes */
+        --text-dark: #1e293b;
+        /* Gris Pizarra Oscuro */
+        --text-light: #64748b;
+        /* Gris Pizarra Claro */
+
+        /* Fondos */
+        --bg-main: #f3f4f6;
+        --bg-surface: #ffffff;
+
+        /* Estilos Base */
+        --glass-border: 1px solid rgba(255, 255, 255, 0.5);
+        --radius-lg: 24px;
+        --radius-pill: 50px;
+        --shadow-soft: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+        --shadow-hover: 0 25px 50px -12px rgba(5, 150, 105, 0.15);
+    }
+
+    body {
+        background-color: var(--bg-main);
+        font-family: 'Poppins', 'Segoe UI', sans-serif;
+        /* Fuente más geométrica */
+        color: var(--text-dark);
+        background-image: radial-gradient(#e5e7eb 1px, transparent 1px);
+        background-size: 24px 24px;
+        /* Patrón de puntos sutil */
+    }
+
+    /* --- HEADER FLOTANTE --- */
+    .dashboard-header {
+        background: var(--bg-surface);
+        padding: 1rem 2rem;
+        border-radius: var(--radius-pill);
+        margin-bottom: 3rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: var(--shadow-soft);
+        border: 1px solid #e5e7eb;
+        position: sticky;
+        top: 20px;
+        z-index: 50;
+    }
+
+    .dashboard-header h2 {
+        margin: 0;
+        font-weight: 700;
+        color: var(--brand-dark);
+        font-size: 1.5rem;
+        letter-spacing: -0.5px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .dashboard-header h2 span {
+        background: var(--brand-light);
+        color: var(--brand-primary);
+        padding: 5px 12px;
+        border-radius: 12px;
+        font-size: 1rem;
+    }
+
+    /* --- BOTONES ORGÁNICOS --- */
+    .btn {
+        padding: 0.8rem 1.8rem;
+        border: none;
+        border-radius: var(--radius-pill);
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 0.9rem;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        letter-spacing: 0.5px;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, var(--brand-primary), var(--brand-dark));
+        color: white;
+        box-shadow: 0 4px 15px rgba(5, 150, 105, 0.3);
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-3px) scale(1.02);
+        box-shadow: 0 10px 25px rgba(5, 150, 105, 0.4);
+    }
+
+    .btn-secondary {
+        background: white;
+        color: var(--text-light);
+        border: 2px solid #e2e8f0;
+    }
+
+    .btn-secondary:hover {
+        border-color: var(--brand-primary);
+        color: var(--brand-primary);
+        background: var(--brand-light);
+    }
+
+    .btn-sm {
+        padding: 0.5rem 1.2rem;
+        font-size: 0.8rem;
+    }
+
+    /* --- TARJETAS LIMPIAS --- */
+    .card {
+        background: var(--bg-surface);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-soft);
+        border: none;
+        margin-bottom: 2rem;
+        transition: transform 0.3s ease;
+        overflow: hidden;
+    }
+
+    .card-header {
+        padding: 1.5rem 2rem;
+        border-bottom: 1px solid #f1f5f9;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: white;
+    }
+
+    .card-header h3 {
+        margin: 0;
+        color: var(--brand-dark);
+        font-size: 1.2rem;
+        font-weight: 800;
+    }
+
+    .card-body {
+        padding: 2rem;
+    }
+
+    /* --- FORMULARIOS MODERNOS --- */
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 0.5rem;
+        color: var(--text-dark);
+        font-weight: 600;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    input,
+    select {
+        width: 100%;
+        padding: 1rem 1.5rem;
+        border: 2px solid #e2e8f0;
+        border-radius: 16px;
+        /* Bordes suaves */
+        background-color: #f8fafc;
+        font-size: 0.95rem;
+        transition: all 0.2s;
+        box-sizing: border-box;
+        color: var(--text-dark);
+    }
+
+    input:focus,
+    select:focus {
+        outline: none;
+        border-color: var(--brand-primary);
+        background-color: white;
+        box-shadow: 0 0 0 4px var(--brand-light);
+    }
+
+    /* --- BÚSQUEDA --- */
+    .search-container {
+        position: relative;
+    }
+
+    .search-input {
+        padding-left: 3rem;
+        border-radius: var(--radius-pill);
+    }
+
+    .search-icon-placeholder {
+        position: absolute;
+        left: 1.2rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--text-light);
+    }
+
+    /* --- LISTA FLOTANTE (REEMPLAZO DE TABLA CLÁSICA) --- */
+    .patients-list-container {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .patient-row {
+        display: grid;
+        grid-template-columns: 0.5fr 1.5fr 1fr 1fr 0.5fr;
+        align-items: center;
+        background: white;
+        padding: 1rem 1.5rem;
+        border-radius: 20px;
+        border: 1px solid #f1f5f9;
+        transition: all 0.2s ease;
+    }
+
+    .patient-row:hover {
+        transform: scale(1.01);
+        box-shadow: var(--shadow-hover);
+        border-color: var(--brand-primary);
+        z-index: 10;
+    }
+
+    .patient-row-header {
+        background: transparent;
+        color: var(--text-light);
+        font-weight: 700;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        border: none;
+        box-shadow: none;
+        padding-bottom: 0.5rem;
+    }
+
+    .p-avatar {
+        width: 40px;
+        height: 40px;
+        background: var(--brand-light);
+        color: var(--brand-primary);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        margin-right: 10px;
+    }
+
+    .p-info {
+        display: flex;
+        align-items: center;
+    }
+
+    /* --- MODAL ESTÉTICO --- */
+    .modal-overlay {
+        background: rgba(6, 78, 59, 0.4);
+        /* Verde muy oscuro semitransparente */
+        backdrop-filter: blur(8px);
+    }
+
+    .modal-content {
+        border-radius: 30px;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        border: 1px solid rgba(255, 255, 255, 0.8);
+    }
+
+    .credentials-card {
+        background: #1e293b;
+        /* Fondo oscuro para contraste tech */
+        color: white;
+        border-radius: 20px;
+        padding: 2rem;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .credentials-card::before {
+        content: '';
+        position: absolute;
+        top: -50px;
+        right: -50px;
+        width: 100px;
+        height: 100px;
+        background: var(--accent-color);
+        filter: blur(40px);
+        opacity: 0.6;
+        border-radius: 50%;
+    }
+
+    .cred-detail {
+        margin: 1rem 0;
+        background: rgba(255, 255, 255, 0.1);
+        padding: 1rem;
+        border-radius: 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .cred-text {
+        font-family: 'Courier New', monospace;
+        font-size: 1.2rem;
+        letter-spacing: 2px;
+        color: var(--brand-light);
+    }
+
+    /* --- FOOTER PERSONALIZADO --- */
+    .custom-footer {
+        margin-top: 4rem;
+        text-align: center;
+        padding: 2rem;
+        border-top: 1px dashed #cbd5e1;
+        color: var(--text-light);
+        font-size: 0.9rem;
+    }
+
+    .custom-footer p {
+        margin: 0.5rem 0;
+    }
+
+    .custom-footer a {
+        color: var(--brand-primary);
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    /* Utilitarios */
+    .hidden {
+        display: none;
+    }
+
+    .text-accent {
+        color: var(--accent-color);
+        font-weight: bold;
+    }
+
+    .w-full {
+        width: 100%;
+    }
+
+    @media (max-width: 768px) {
+        .patient-row {
+            grid-template-columns: 1fr;
+            gap: 10px;
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .patient-row-header {
+            display: none;
+        }
+
+        .p-info {
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        .dashboard-header {
+            flex-direction: column;
+            gap: 1rem;
+            border-radius: 20px;
+        }
+    }
+</style>
+
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <h2>
+            <span>HCE</span>
+            Gestión de Admisiones
+        </h2>
+        <button onclick="showNewPatientForm()" class="btn btn-primary">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="8.5" cy="7" r="4"></circle>
+                <line x1="20" y1="8" x2="20" y2="14"></line>
+                <line x1="23" y1="11" x2="17" y2="11"></line>
+            </svg>
+            Nuevo Ingreso
+        </button>
+    </div>
+
+    <div class="dashboard-grid">
+        <div class="card w-full" id="newPatientCard" style="display: none;">
+            <div class="card-header">
+                <h3>✨ Registro de Nuevo Paciente</h3>
+                <button onclick="hideNewPatientForm()" class="btn btn-secondary btn-sm">Cerrar</button>
+            </div>
+            <div class="card-body">
+                <form id="newPatientForm" class="form-grid">
+                    <div class="form-group">
+                        <label>Documento</label>
+                        <select name="tipo_identificacion" required>
+                            <option value="CC">Cédula Ciudadanía (CC)</option>
+                            <option value="TI">Tarjeta Identidad (TI)</option>
+                            <option value="CE">Cédula Extranjería (CE)</option>
+                            <option value="PA">Pasaporte (PA)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Número</label>
+                        <input type="text" name="identificacion" required placeholder="12345678">
+                    </div>
+                    <div class="form-group">
+                        <label>Nombres</label>
+                        <input type="text" name="nombres" required placeholder="Nombre completo">
+                    </div>
+                    <div class="form-group">
+                        <label>Apellidos</label>
+                        <input type="text" name="apellidos" required placeholder="Apellidos">
+                    </div>
+                    <div class="form-group">
+                        <label>Nacimiento</label>
+                        <input type="date" name="fecha_nacimiento" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Género</label>
+                        <select name="genero" required>
+                            <option value="M">Masculino</option>
+                            <option value="F">Femenino</option>
+                            <option value="O">Otro</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Contacto</label>
+                        <input type="tel" name="telefono" placeholder="Móvil">
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" name="email" placeholder="correo@ejemplo.com">
+                    </div>
+                    <div class="form-group full-width" style="grid-column: 1 / -1;">
+                        <label>Dirección Física</label>
+                        <input type="text" name="direccion" placeholder="Dirección de residencia">
+                    </div>
+                    <div class="form-group">
+                        <label>Ciudad</label>
+                        <input type="text" name="ciudad">
+                    </div>
+                    <div class="form-group full-width"
+                        style="grid-column: 1 / -1; margin-top: 1rem; text-align: right;">
+                        <button type="submit" class="btn btn-primary">
+                            Confirmar Registro ➔
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card w-full" id="editPatientCard" style="display: none;">
+            <div class="card-header">
+                <h3>✏️ Actualizar Datos</h3>
+                <button onclick="hideEditPatientForm()" class="btn btn-secondary btn-sm">Cancelar</button>
+            </div>
+            <div class="card-body">
+                <form id="editPatientForm" class="form-grid">
+                    <input type="hidden" name="patient_id">
+                    <div class="form-group"><label>Tipo ID</label><select name="tipo_identificacion" required>
+                            <option value="CC">CC</option>
+                            <option value="TI">TI</option>
+                            <option value="CE">CE</option>
+                            <option value="PA">PA</option>
+                        </select></div>
+                    <div class="form-group"><label>Número</label><input type="text" name="identificacion" required>
+                    </div>
+                    <div class="form-group"><label>Nombres</label><input type="text" name="nombres" required></div>
+                    <div class="form-group"><label>Apellidos</label><input type="text" name="apellidos" required></div>
+                    <div class="form-group"><label>Fecha Nac.</label><input type="date" name="fecha_nacimiento"
+                            required></div>
+                    <div class="form-group"><label>Género</label><select name="genero" required>
+                            <option value="M">M</option>
+                            <option value="F">F</option>
+                            <option value="O">Otro</option>
+                        </select></div>
+                    <div class="form-group"><label>Teléfono</label><input type="tel" name="telefono"></div>
+                    <div class="form-group"><label>Email</label><input type="email" name="email"></div>
+                    <div class="form-group" style="grid-column: 1/-1"><label>Dirección</label><input type="text"
+                            name="direccion"></div>
+                    <div class="form-group"><label>Ciudad</label><input type="text" name="ciudad"></div>
+                    <div class="form-group full-width" style="grid-column: 1/-1; text-align: right;">
+                        <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="modal" id="credentialsModal" style="display: none;">
+            <div class="modal-overlay" onclick="hideCredentialsModal()"></div>
+            <div class="modal-content" style="max-width: 450px; background: white; padding: 0;">
+                <div style="padding: 2rem;">
+                    <h3 style="text-align: center; color: var(--brand-dark); margin-bottom: 1rem;">
+                        🎉 ¡Registro Exitoso!
+                    </h3>
+                    <div class="credentials-card">
+                        <small style="text-transform: uppercase; letter-spacing: 1px; color: #94a3b8;">Acceso
+                            Temporal</small>
+
+                        <div class="cred-detail">
+                            <span style="color: #cbd5e1; font-size: 0.8rem;">USUARIO</span>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <span id="credentialUsername" class="cred-text"></span>
+                                <button onclick="copyToClipboard('credentialUsername')" class="btn-icon"
+                                    style="color:white">📋</button>
+                            </div>
+                        </div>
+
+                        <div class="cred-detail">
+                            <span style="color: #cbd5e1; font-size: 0.8rem;">CLAVE</span>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <span id="credentialPassword" class="cred-text"></span>
+                                <button onclick="copyToClipboard('credentialPassword')" class="btn-icon"
+                                    style="color:white">📋</button>
+                            </div>
+                        </div>
+                    </div>
+                    <p style="text-align: center; font-size: 0.85rem; color: #64748b; margin-top: 1.5rem;">
+                        Por favor, entregue estos datos al paciente. La contraseña deberá ser cambiada en el primer
+                        inicio.
+                    </p>
+                </div>
+                <div class="modal-footer"
+                    style="background: #f8fafc; padding: 1rem; display: flex; gap: 1rem; justify-content: center; border-top: 1px solid #e2e8f0;">
+                    <button onclick="copyAllCredentials()" class="btn btn-primary btn-sm">Copiar Todo</button>
+                    <button onclick="hideCredentialsModal()" class="btn btn-secondary btn-sm"
+                        style="border:none;">Cerrar Ventana</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="card w-full" style="background: transparent; box-shadow: none;">
+            <div style="margin-bottom: 1.5rem;">
+                <h3 style="color: var(--brand-dark); font-size: 1.4rem;">Directorio Activo</h3>
+            </div>
+
+            <div class="card-body" style="padding: 0;">
+                <div class="search-container" style="margin-bottom: 2rem;">
+                    <span class="search-icon-placeholder">🔍</span>
+                    <input type="text" id="searchInput" placeholder="Buscar por nombre o identificación..."
+                        class="search-input" onkeyup="searchPatients()">
+                </div>
+
+                <div id="patientsList" class="patients-list-container">
+                    <p>Cargando datos...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // --- LÓGICA JAVASCRIPT ORIGINAL INTACTA (Solo cambia el renderizado HTML de la lista) ---
+
+    async function loadPatients(search = '') {
+        try {
+            const token = localStorage.getItem('token');
+            const url = search ? `/api/patients?search=${search}` : '/api/patients';
+
+            const response = await fetch(url, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+
+            const patients = await response.json();
+
+            if (patients.length === 0) {
+                document.getElementById('patientsList').innerHTML =
+                    '<div style="text-align: center; padding: 2rem; color: var(--text-light);">No se encontraron pacientes.</div>';
+                return;
+            }
+
+            // --- CAMBIO EN EL RENDERIZADO PARA ADAPTARSE AL NUEVO DISEÑO DE FILAS ---
+            let html = `
+                <div class="patient-row patient-row-header">
+                    <div>Tipo</div>
+                    <div>Paciente</div>
+                    <div>Nacimiento</div>
+                    <div>Contacto</div>
+                    <div style="text-align:right">Acción</div>
+                </div>
+            `;
+
+            patients.forEach(p => {
+                // Generar iniciales para el avatar
+                const initials = (p.nombres[0] + p.apellidos[0]).toUpperCase();
+
+                html += `
+                <div class="patient-row">
+                    <div style="font-weight:bold; color: var(--brand-primary);">${p.tipo_identificacion} ${p.identificacion}</div>
+                    <div class="p-info">
+                        <div class="p-avatar">${initials}</div>
+                        <div>
+                            <div style="font-weight:600; color:var(--text-dark)">${p.nombres} ${p.apellidos}</div>
+                            <small style="color:var(--text-light)">${p.ciudad || 'Sin ciudad'}</small>
+                        </div>
+                    </div>
+                    <div style="color:var(--text-light)">${new Date(p.fecha_nacimiento).toLocaleDateString()}</div>
+                    <div style="color:var(--text-light)">${p.telefono || '---'}</div>
+                    <div style="text-align: right;">
+                        <button onclick="editPatient(${p.id_paciente})" class="btn btn-secondary btn-sm" style="border-radius: 50px; padding: 0.4rem 1rem;">
+                            Editar ✏️
+                        </button>
+                    </div>
+                </div>`;
+            });
+
+            document.getElementById('patientsList').innerHTML = html;
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
+    // --- RESTO DE FUNCIONES (Sin cambios en lógica) ---
+    function searchPatients() {
+        const search = document.getElementById('searchInput').value;
+        loadPatients(search);
+    }
+
+    function showNewPatientForm() {
+        const el = document.getElementById('newPatientCard');
+        el.style.display = 'block';
+        el.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function hideNewPatientForm() {
+        document.getElementById('newPatientCard').style.display = 'none';
+        document.getElementById('newPatientForm').reset();
+    }
+
+    function showEditPatientForm() {
+        const el = document.getElementById('editPatientCard');
+        el.style.display = 'block';
+        el.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function hideEditPatientForm() {
+        document.getElementById('editPatientCard').style.display = 'none';
+        document.getElementById('editPatientForm').reset();
+    }
+
+    function showCredentialsModal(username, password) {
+        document.getElementById('credentialUsername').textContent = username;
+        document.getElementById('credentialPassword').textContent = password;
+        document.getElementById('credentialsModal').style.display = 'flex';
+    }
+
+    function hideCredentialsModal() {
+        document.getElementById('credentialsModal').style.display = 'none';
+    }
+
+    function copyToClipboard(elementId) {
+        const text = document.getElementById(elementId).textContent;
+        navigator.clipboard.writeText(text).then(() => {
+            alert('Copiado');
+        }).catch(err => {
+            alert('Error al copiar: ' + err);
+        });
+    }
+
+    function copyAllCredentials() {
+        const username = document.getElementById('credentialUsername').textContent;
+        const password = document.getElementById('credentialPassword').textContent;
+        const text = `Usuario: ${username}\nContraseña: ${password}`;
+        navigator.clipboard.writeText(text).then(() => alert('Credenciales copiadas')).catch(err => alert('Error: ' + err));
+    }
+
+    document.getElementById('newPatientForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const formData = new FormData(e.target);
+        const data = Object.fromEntries(formData);
+
+        try {
+            const token = localStorage.getItem('token');
+            const response = await fetch('/api/patients', {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+
+            if (!response.ok) throw new Error('Error al crear paciente');
+
+            const identificacion = data.identificacion;
+            const tempPassword = (identificacion.length >= 4 ? identificacion.slice(-4) : identificacion) + '2024';
+
+            showCredentialsModal(identificacion, tempPassword);
+            hideNewPatientForm();
+            loadPatients();
+        } catch (error) {
+            alert('Error: ' + error.message);
+        }
+    });
+
+    function editPatient(id) {
+        const token = localStorage.getItem('token');
+        fetch(`/api/patients/${id}`, { headers: { 'Authorization': `Bearer ${token}` } })
+            .then(res => {
+                if (!res.ok) throw new Error('Error al obtener datos');
+                return res.json();
+            })
+            .then(patient => {
+                const form = document.getElementById('editPatientForm');
+                form.patient_id.value = patient.id_paciente;
+                form.tipo_identificacion.value = patient.tipo_identificacion;
+                form.identificacion.value = patient.identificacion;
+                form.nombres.value = patient.nombres;
+                form.apellidos.value = patient.apellidos;
+                form.fecha_nacimiento.value = patient.fecha_nacimiento ? patient.fecha_nacimiento.split('T')[0] : '';
+                form.genero.value = patient.genero;
+                form.telefono.value = patient.telefono || '';
+                form.email.value = patient.email || '';
+                form.direccion.value = patient.direccion || '';
+                form.ciudad.value = patient.ciudad || '';
+                showEditPatientForm();
+            })
+            .catch(err => alert('Error: ' + err.message));
+    }
+
+    document.getElementById('editPatientForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const formData = new FormData(e.target);
+        const data = Object.fromEntries(formData);
+        const patientId = data.patient_id;
+        delete data.patient_id;
+
+        try {
+            const token = localStorage.getItem('token');
+            const response = await fetch(`/api/patients/${patientId}`, {
+                method: 'PUT',
+                headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+
+            if (!response.ok) throw new Error('Error al actualizar');
+            alert('Paciente actualizado');
+            hideEditPatientForm();
+            loadPatients();
+        } catch (error) {
+            alert('Error: ' + error.message);
+        }
+    });
+
+    document.addEventListener('DOMContentLoaded', () => loadPatients());
+</script>
+{% endblock %}

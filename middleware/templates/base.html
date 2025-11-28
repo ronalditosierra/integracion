@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Sistema HCE{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300,400,500,700,900&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- PALETA DE COLORES Y VARIABLES (Hospital Theme V4 - Ajuste de Sede) --- */
+        :root {
+            --primary: #0277bd;
+            /* Azul Profundo */
+            --primary-light: #e3f2fd;
+            /* Azul muy Claro (Fondo de Sede) */
+            --primary-dark: #01579b;
+            /* Azul Oscuro (Texto del Logo) */
+            --secondary: #607d8b;
+            /* Gris Azulado profesional */
+            --accent: #ffb300;
+            /* Amarillo/Ámbar para botones de acción */
+            --bg-body: #eceff1;
+            /* Fondo general más limpio */
+            --bg-card: #ffffff;
+            /* Fondo de tarjetas/Nav Blanco */
+            --text-main: #263238;
+            /* Texto principal oscuro */
+            --text-muted: #78909c;
+            /* Texto secundario/Footer */
+            --shadow-lg: 0 4px 10px rgba(0, 0, 0, 0.1);
+            /* Sombra suave para Navbar */
+        }
+
+        /* --- ESTILOS BASE Y CUERPO --- */
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-body);
+            font-family: 'Roboto', sans-serif;
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            width: 95%;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px 0;
+            flex-grow: 1;
+        }
+
+        /* --- BARRA DE NAVEGACIÓN (NAVBAR) - Mejorada V4 --- */
+        .navbar {
+            background-color: var(--bg-card);
+            box-shadow: var(--shadow-lg);
+            padding: 0.8rem 0;
+            border-bottom: 2px solid var(--primary-light);
+            /* Borde sutil */
+        }
+
+        .nav-container {
+            width: 95%;
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+        }
+
+        /* Branding */
+        .nav-brand h1 {
+            margin: 0;
+            font-size: 1.6rem;
+            font-weight: 900;
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-brand h1 span {
+            color: var(--primary);
+            font-size: 2rem;
+            line-height: 1;
+        }
+
+        /* Contenedor de Info/Acciones */
+        .nav-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        /* Sede Activa - AJUSTADO */
+        .nav-sede {
+            display: flex;
+            align-items: center;
+            background-color: var(--primary-light);
+            /* Fondo azul muy claro */
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--primary-dark);
+            /* Texto azul oscuro */
+            border: 1px solid var(--primary);
+            /* Borde azul */
+        }
+
+        .sede-badge {
+            margin-left: 5px;
+            font-weight: 700;
+        }
+
+        .nav-sede svg {
+            margin-right: 5px;
+            color: var(--primary);
+            /* Aseguramos que el ícono sea azul */
+        }
+
+        /* Detalles de Usuario */
+        .user-details {
+            text-align: right;
+            line-height: 1.2;
+            padding-right: 15px;
+            /* Espacio antes de los botones */
+            border-right: 1px solid #e0e0e0;
+        }
+
+        #userName {
+            font-weight: 700;
+            display: block;
+            font-size: 0.95rem;
+            color: var(--text-main);
+        }
+
+        #userRole {
+            font-size: 0.75rem;
+            color: var(--secondary);
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        /* Botones de Acción (Íconos) */
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-action {
+            background-color: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            transition: all 0.2s;
+        }
+
+        .btn-action:hover {
+            background-color: var(--bg-body);
+            color: var(--primary);
+        }
+
+        .btn-logout {
+            background-color: var(--accent);
+            color: var(--text-main);
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background-color 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-logout:hover {
+            background-color: #fdd835;
+        }
+
+        /* --- FOOTER --- */
+        .footer {
+            background-color: var(--bg-body);
+            color: var(--text-muted);
+            text-align: center;
+            padding: 1.5rem 0;
+            border-top: 1px solid #cfd8dc;
+            font-size: 0.8rem;
+            line-height: 1.4;
+            box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        /* --- RESPONSIVIDAD --- */
+        @media (max-width: 900px) {
+            .nav-container {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.8rem;
+            }
+
+            .nav-brand {
+                width: 100%;
+                border-bottom: 1px solid #f0f0f0;
+                padding-bottom: 0.5rem;
+            }
+
+            .nav-info {
+                width: 100%;
+                justify-content: space-between;
+                padding: 0 5px;
+            }
+
+            .user-details {
+                display: none;
+                /* Ocultar detalles para ahorrar espacio en móvil */
+            }
+
+            .nav-sede {
+                padding: 4px 8px;
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <h1><span>🏥</span> HCE Interoperable</h1>
+            </div>
+
+            <div class="nav-info">
+
+                <div class="nav-sede" id="sedeInfo">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        style="min-width: 16px;">
+                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                        <circle cx="12" cy="10" r="3"></circle>
+                    </svg>
+                    <span class="sede-badge" id="sedeBadge">Hospital Central</span>
+                </div>
+
+                <div class="nav-actions">
+                    <div class="user-details">
+                        <span id="userName">Dr. Ana Pérez</span>
+                        <span id="userRole">MÉDICO</span>
+                    </div>
+
+                    <button onclick="openSettings()" class="btn-action" title="Configuración de Perfil">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                    </button>
+
+                    <button onclick="logout()" class="btn-logout">
+                        Cerrar Sesión 🚪
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <p>Sistema de Historia Clínica Electrónica Interoperable - Estándar HL7 FHIR R4</p>
+        <p>&copy; 2025 - Todos los derechos reservados</p>
+    </footer>
+
+    <script src="/static/app.js"></script>
+    <script>
+        // Funciones de ejemplo para botones
+        function openSettings() {
+            alert('Abriendo configuración de perfil...');
+        }
+
+        function logout() {
+            // Lógica real de cierre de sesión
+            localStorage.removeItem('token');
+            window.location.href = '/login';
+        }
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+
+</html>

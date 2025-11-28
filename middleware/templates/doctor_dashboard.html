@@ -1,0 +1,757 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard Médico - Sistema HCE{% endblock %}
+
+{% block content %}
+<style>
+    /* --- INICIO DE ESTILOS ECO-TECH & VITALITY --- */
+    :root {
+        /* Paleta Principal */
+        --brand-primary: #059669;
+        /* Verde Esmeralda */
+        --brand-dark: #064e3b;
+        /* Verde Bosque Profundo */
+        --brand-light: #d1fae5;
+        /* Verde Menta Suave */
+
+        /* Acentos */
+        --accent-color: #d97706;
+        /* Ámbar para acciones importantes */
+        --text-dark: #1e293b;
+        /* Gris Pizarra Oscuro */
+        --text-light: #64748b;
+        /* Gris Pizarra Claro */
+
+        /* Fondos */
+        --bg-main: #f3f4f6;
+        --bg-surface: #ffffff;
+
+        /* Estilos Base */
+        --radius-lg: 24px;
+        --radius-pill: 50px;
+        --shadow-soft: 0 10px 30px -5px rgba(0, 0, 0, 0.08);
+        --shadow-hover: 0 15px 40px -8px rgba(5, 150, 105, 0.15);
+    }
+
+    body {
+        background-color: var(--bg-main);
+        font-family: 'Poppins', 'Segoe UI', sans-serif;
+        color: var(--text-dark);
+        background-image: radial-gradient(#e5e7eb 1px, transparent 1px);
+        background-size: 24px 24px;
+    }
+
+    /* Global Components */
+    .dashboard-header {
+        background: var(--bg-surface);
+        padding: 1.5rem 2rem;
+        border-radius: var(--radius-lg);
+        margin-bottom: 2rem;
+        box-shadow: var(--shadow-soft);
+        border: 1px solid #e5e7eb;
+        position: sticky;
+        top: 20px;
+        z-index: 50;
+    }
+
+    .dashboard-header h2 {
+        margin: 0;
+        font-weight: 700;
+        color: var(--brand-dark);
+        font-size: 1.8rem;
+    }
+
+    .card {
+        background: var(--bg-surface);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-soft);
+        margin-bottom: 2rem;
+        overflow: hidden;
+    }
+
+    .card-header {
+        padding: 1.5rem 2rem;
+        border-bottom: 1px solid #f1f5f9;
+        background: #f8fafc;
+        /* Ligeramente gris */
+    }
+
+    .card-header h3 {
+        margin: 0;
+        color: var(--brand-dark);
+        font-size: 1.2rem;
+        font-weight: 800;
+    }
+
+    .card-body {
+        padding: 2rem;
+    }
+
+    /* Inputs y Formularios (Rounded/Pill Style) */
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+        width: 100%;
+        padding: 1rem 1.5rem;
+        border: 2px solid #e2e8f0;
+        border-radius: var(--radius-pill);
+        /* Totalmente redondeado */
+        background-color: #f8fafc;
+        font-size: 0.95rem;
+        transition: all 0.2s;
+        box-sizing: border-box;
+        color: var(--text-dark);
+    }
+
+    textarea {
+        border-radius: 16px;
+        /* Para textareas, solo bordes suaves */
+        min-height: 100px;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+        outline: none;
+        border-color: var(--brand-primary);
+        background-color: white;
+        box-shadow: 0 0 0 4px var(--brand-light);
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 0.5rem;
+        color: var(--text-dark);
+        font-weight: 600;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    /* Botones (Pill Style) */
+    .btn {
+        padding: 0.8rem 1.8rem;
+        border: none;
+        border-radius: var(--radius-pill);
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, var(--brand-primary), var(--brand-dark));
+        color: white;
+        box-shadow: 0 4px 15px rgba(5, 150, 105, 0.3);
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(5, 150, 105, 0.4);
+    }
+
+    .btn-secondary {
+        background: white;
+        color: var(--text-light);
+        border: 2px solid #e2e8f0;
+    }
+
+    .btn-secondary:hover {
+        border-color: var(--brand-primary);
+        color: var(--brand-primary);
+        background: var(--brand-light);
+    }
+
+    /* --- TABS MODERNAS --- */
+    .tabs {
+        display: flex;
+        gap: 0;
+        margin-top: 0;
+        border-bottom: 2px solid var(--brand-light);
+        padding-bottom: 0;
+        background: #f8fafc;
+    }
+
+    .tab-btn {
+        background: none;
+        border: none;
+        padding: 1rem 2rem;
+        font-size: 1rem;
+        cursor: pointer;
+        border-radius: 16px 16px 0 0;
+        color: var(--text-light);
+        font-weight: 600;
+        transition: all 0.3s;
+        margin-bottom: -2px;
+        /* Alineación con el borde */
+    }
+
+    .tab-btn:hover {
+        color: var(--brand-dark);
+        background-color: #f1f5f9;
+    }
+
+    .tab-btn.active {
+        background-color: var(--bg-surface);
+        color: var(--brand-primary);
+        font-weight: bold;
+        border: 2px solid var(--brand-light);
+        border-bottom: 2px solid var(--bg-surface);
+        /* Esconde el borde inferior */
+        z-index: 2;
+    }
+
+    .tab-content {
+        padding-top: 2rem;
+    }
+
+    /* --- LISTA DE SELECCIÓN DE PACIENTES --- */
+    .patient-select-list {
+        max-height: 250px;
+        overflow-y: auto;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        margin-top: 1rem;
+    }
+
+    .patient-select-item {
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid #f1f5f9;
+        cursor: pointer;
+        transition: background-color 0.2s;
+    }
+
+    .patient-select-item:hover {
+        background-color: var(--brand-light);
+        color: var(--brand-dark);
+    }
+
+    .patient-select-item strong {
+        font-weight: 700;
+        color: var(--text-dark);
+    }
+
+    .patient-select-item:last-child {
+        border-bottom: none;
+    }
+
+    /* --- TIMELINE (HISTORIA CLÍNICA) --- */
+    .timeline {
+        border-left: 4px solid var(--brand-light);
+        padding-left: 2rem;
+        margin-left: 0.5rem;
+    }
+
+    .timeline-item {
+        margin-bottom: 2rem;
+        position: relative;
+    }
+
+    .timeline-item::before {
+        content: '🟢';
+        /* Ícono de círculo verde */
+        position: absolute;
+        left: -2.4rem;
+        top: -0.1rem;
+        font-size: 1.2rem;
+        color: var(--brand-primary);
+    }
+
+    .timeline-header {
+        margin-bottom: 0.5rem;
+        color: var(--brand-dark);
+        font-weight: 700;
+        font-size: 1.1rem;
+    }
+
+    .timeline-body {
+        background-color: #f8fafc;
+        padding: 1.2rem;
+        border-radius: 16px;
+        border-left: 5px solid var(--brand-primary);
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .timeline-body p {
+        margin: 0.5rem 0;
+        color: var(--text-dark);
+    }
+
+    .timeline-body strong {
+        color: var(--brand-dark);
+    }
+
+    .badge {
+        padding: 0.3rem 0.8rem;
+        border-radius: var(--radius-pill);
+        font-size: 0.8rem;
+        font-weight: 700;
+        margin-left: 1rem;
+    }
+
+    .badge-creado {
+        background-color: var(--brand-light);
+        color: var(--brand-dark);
+    }
+
+    .badge-cerrado {
+        background-color: #fef3c7;
+        color: #b45309;
+    }
+
+    /* Color ámbar para cerrado */
+
+    /* Otros */
+    .search-input {
+        padding-left: 3.5rem !important;
+        /* Espacio para el icono de búsqueda */
+    }
+
+    .search-container {
+        position: relative;
+    }
+
+    .search-container::before {
+        content: '🔍';
+        position: absolute;
+        left: 1.5rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--text-light);
+        z-index: 10;
+    }
+</style>
+
+<div class="dashboard-container">
+    <div class="dashboard-header">
+                <h2>🩺 Atención Médica - Módulo Clínico</h2>
+    </div>
+
+    <div class="dashboard-grid">
+        <div class="card full-width">
+            <div class="card-header">
+                <h3>Buscar Paciente</h3>
+            </div>
+            <div class="card-body search-container">
+                <input type="text" id="searchPatient" placeholder="Buscar paciente (Nombre o Identificación)..."
+                    class="search-input" onkeyup="searchPatients()">
+                <div id="patientSelect"></div>
+            </div>
+        </div>
+
+        <div class="card full-width" id="patientInfoCard" style="display: none; padding-bottom: 0;">
+            <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+                <h3>Paciente Activo</h3>
+                <button onclick="downloadHistoryPDF()" class="btn btn-secondary">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                        <polyline points="10 9 9 9 8 9"></polyline>
+                    </svg>
+                    Descargar Historia Clínica
+                </button>
+            </div>
+            <div class="card-body" id="selectedPatientInfo" style="padding-bottom: 1rem;"></div>
+
+            <div class="tabs" style="padding: 0 2rem;">
+                <button class="tab-btn active" onclick="switchTab('new-encounter')">Nuevo Encuentro 📝</button>
+                <button class="tab-btn" onclick="switchTab('history')">Historial Médico 🗓️</button>
+            </div>
+        </div>
+
+        <div style="grid-column: 1 / -1;">
+
+            <div id="tab-new-encounter" class="tab-content active">
+                <div class="card" id="newEncounterCard">
+                    <div class="card-header">
+                        <h3>Detalle del Encuentro</h3>
+                    </div>
+                    <div class="card-body">
+                        <form id="encounterForm" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <input type="hidden" id="selectedPatientId">
+                            <div class="form-group" style="grid-column: 1/2;">
+                                <label>Tipo de Encuentro</label>
+                                <select name="tipo_encuentro" required>
+                                    <option value="consulta">Consulta</option>
+                                    <option value="urgencia">Urgencia</option>
+                                    <option value="control">Control</option>
+                                    <option value="cirugia">Cirugía</option>
+                                </select>
+                            </div>
+                            <div class="form-group" style="grid-column: 1 / -1;">
+                                <label>Motivo de Consulta (Causa)</label>
+                                <textarea name="motivo_consulta" rows="3" required></textarea>
+                            </div>
+                            <div class="form-group" style="grid-column: 1 / -1;">
+                                <label>Notas Clínicas (Examen físico, Impresión diagnóstica)</label>
+                                <textarea name="notas_clinicas" rows="5"></textarea>
+                            </div>
+                            <div style="grid-column: 1 / -1; text-align: right;">
+                                <button type="submit" class="btn btn-primary">Crear Encuentro y Continuar ➔</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card full-width" id="observationsCard" style="display: none;">
+                    <div class="card-header">
+                        <h3>Registrar Signos Vitales y Observaciones Clínicas</h3>
+                    </div>
+                    <div class="card-body">
+                        <input type="hidden" id="currentEncounterId">
+                        <form id="observationForm" class="form-grid"
+                            style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; align-items: end;">
+                            <div class="form-group" style="grid-column: span 2;">
+                                <label>Tipo de Medición (LOINC)</label>
+                                <select name="codigo_loinc">
+                                    <option value="8480-6">8480-6 - Presión Arterial Sistólica (PAS)</option>
+                                    <option value="8462-4">8462-4 - Presión Arterial Diastólica (PAD)</option>
+                                    <option value="8867-4">8867-4 - Frecuencia Cardíaca (FC)</option>
+                                    <option value="8310-5">8310-5 - Temperatura Corporal</option>
+                                    <option value="29463-7">29463-7 - Peso Corporal</option>
+                                    <option value="8302-2">8302-2 - Estatura</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Valor Numérico</label>
+                                <input type="number" step="0.01" name="valor_numerico">
+                            </div>
+                            <div class="form-group">
+                                <label>Unidad</label>
+                                <input type="text" name="unidad" placeholder="ej: mmHg, °C, kg">
+                            </div>
+                            <div class="form-group full-width" style="grid-column: 1 / -1;">
+                                <label>Descripción/Notas</label>
+                                <input type="text" name="descripcion" required placeholder="Ej: PAS 120 / PAD 80">
+                            </div>
+                            <div class="form-group full-width" style="grid-column: 1 / -1; text-align: right;">
+                                <button type="submit" class="btn btn-primary btn-sm">➕ Agregar Observación</button>
+                            </div>
+                        </form>
+                        <div id="observationsList"
+                            style="margin-top: 1.5rem; border-top: 1px solid #eee; padding-top: 1rem;">
+                            <p style="color: var(--text-light); font-style: italic;">Las observaciones registradas
+                                aparecerán aquí.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab-history" class="tab-content" style="display: none;">
+                <div class="card full-width">
+                    <div class="card-header">
+                        <h3>Historial Cronológico de Encuentros</h3>
+                    </div>
+                    <div class="card-body">
+                        <div id="historyList">Seleccione un paciente para ver su historial.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let selectedPatient = null;
+    let currentEncounter = null;
+
+    function switchTab(tabName) {
+        // Ocultar todos los tabs
+        document.querySelectorAll('.tab-content').forEach(tab => {
+            tab.style.display = 'none';
+            tab.classList.remove('active');
+        });
+
+        // Desactivar botones
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.classList.remove('active');
+        });
+
+        // Mostrar tab seleccionado
+        document.getElementById(`tab-${tabName}`).style.display = 'block';
+        document.getElementById(`tab-${tabName}`).classList.add('active');
+
+        // Activar botón correspondiente
+        const btnIndex = tabName === 'new-encounter' ? 0 : 1;
+        document.querySelectorAll('.tab-btn')[btnIndex].classList.add('active');
+
+        if (tabName === 'history' && selectedPatient) {
+            loadPatientHistory(selectedPatient);
+        }
+    }
+
+    async function searchPatients() {
+        const search = document.getElementById('searchPatient').value;
+        if (search.length < 2) {
+            document.getElementById('patientSelect').innerHTML = '';
+            return;
+        }
+
+        try {
+            const token = localStorage.getItem('token');
+            const response = await fetch(`/api/patients?search=${search}`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+
+            const patients = await response.json();
+            let html = '<div class="patient-select-list">';
+            patients.forEach(p => {
+                html += `<div class="patient-select-item" onclick="selectPatient(${p.id_paciente}, '${p.nombres} ${p.apellidos}', '${p.identificacion}')">
+                <strong>${p.nombres} ${p.apellidos}</strong><br>
+                <small>ID: ${p.identificacion}</small>
+            </div>`;
+            });
+            html += '</div>';
+            document.getElementById('patientSelect').innerHTML = html;
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
+    function selectPatient(id, name, identification) {
+        selectedPatient = id;
+        document.getElementById('selectedPatientId').value = id;
+        document.getElementById('selectedPatientInfo').innerHTML = `
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; color: var(--text-dark);">
+            <div style="font-size: 1.1rem; font-weight: 700;">👤 Paciente: <span style="color: var(--brand-dark);">${name}</span></div>
+            <div style="font-size: 1.1rem;"># Identificación: <span style="color: var(--text-dark);">${identification}</span></div>
+        </div>
+    `;
+        document.getElementById('patientInfoCard').style.display = 'block';
+        document.getElementById('patientSelect').innerHTML = '';
+        document.getElementById('searchPatient').value = '';
+
+        // Resetear vista de nuevo encuentro
+        document.getElementById('observationsCard').style.display = 'none';
+        document.getElementById('encounterForm').reset();
+        document.getElementById('observationForm').reset();
+        currentEncounter = null;
+        document.getElementById('observationsList').innerHTML = '<p style="color: var(--text-light); font-style: italic;">Las observaciones registradas aparecerán aquí.</p>';
+
+
+        // Por defecto ir a nuevo encuentro
+        switchTab('new-encounter');
+    }
+
+    async function loadPatientHistory(patientId) {
+        const historyList = document.getElementById('historyList');
+        historyList.innerHTML = '<div style="text-align: center; color: var(--text-light);">Cargando historial...</div>';
+
+        try {
+            const token = localStorage.getItem('token');
+            const response = await fetch(`/api/encounters?patient_id=${patientId}`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+
+            if (!response.ok) throw new Error('Error al cargar historial');
+
+            const encounters = await response.json();
+
+            if (encounters.length === 0) {
+                historyList.innerHTML = '<div style="text-align: center; padding: 2rem; color: var(--text-light);">No hay historial clínico registrado para este paciente.</div>';
+                return;
+            }
+
+            let html = '<div class="timeline">';
+            encounters.forEach(enc => {
+                const date = new Date(enc.fecha_hora).toLocaleString();
+                const statusClass = enc.estado === 'cerrado' ? 'cerrado' : 'creado';
+                const statusEmoji = enc.estado === 'cerrado' ? '✅' : '⏳';
+
+                html += `
+                    <div class="timeline-item">
+                        <div class="timeline-header">
+                            <strong>${date}</strong> - ${enc.tipo_encuentro.toUpperCase()}
+                            <span class="badge badge-${statusClass}">${statusEmoji} ${enc.estado.toUpperCase()}</span>
+                        </div>
+                        <div class="timeline-body">
+                            <p><strong>Doctor:</strong> ${enc.doctor_nombre || 'N/A'} (${enc.sede_nombre || 'N/A'})</p>
+                            <p><strong>Motivo:</strong> ${enc.motivo_consulta}</p>
+                            ${enc.notas_clinicas ? `<p><strong>Notas Clínicas:</strong> ${enc.notas_clinicas}</p>` : ''}
+                            <button onclick="loadObservationsForEncounter(${enc.id_encuentro})" class="btn btn-secondary btn-sm" style="margin-top: 10px; border-radius: 12px;">Ver detalles</button>
+                            <div id="obs-${enc.id_encuentro}" style="margin-top: 10px; font-size: 0.9rem; color: var(--text-light);"></div>
+                        </div>
+                    </div>
+                `;
+            });
+            html += '</div>';
+            historyList.innerHTML = html;
+
+        } catch (error) {
+            historyList.innerHTML = `<div style="text-align: center; padding: 2rem; color: #ef4444;">Error: ${error.message}</div>`;
+        }
+    }
+
+    // Función adicional para cargar y mostrar observaciones bajo el encuentro
+    async function loadObservationsForEncounter(encounterId) {
+        const obsContainer = document.getElementById(`obs-${encounterId}`);
+        obsContainer.innerHTML = 'Cargando observaciones...';
+
+        try {
+            const token = localStorage.getItem('token');
+            const response = await fetch(`/api/observations?encounter_id=${encounterId}`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+
+            if (!response.ok) throw new Error('Error al cargar observaciones');
+
+            const observations = await response.json();
+
+            if (observations.length === 0) {
+                obsContainer.innerHTML = 'No se registraron observaciones detalladas.';
+                return;
+            }
+
+            let obsHtml = `<h4 style="color: var(--brand-dark); margin-bottom: 0.5rem; border-top: 1px dashed #e2e8f0; padding-top: 10px;">Observaciones:</h4><ul style="list-style: none; padding-left: 0;">`;
+            observations.forEach(o => {
+                const value = o.valor_numerico !== null ? `(${o.valor_numerico} ${o.unidad || ''})` : '';
+                obsHtml += `<li style="margin-bottom: 5px;">• ${o.descripcion} ${value}</li>`;
+            });
+            obsHtml += `</ul>`;
+            obsContainer.innerHTML = obsHtml;
+
+        } catch (error) {
+            obsContainer.innerHTML = `Error al cargar observaciones.`;
+        }
+    }
+
+    async function downloadHistoryPDF() {
+        if (!selectedPatient) return;
+        alert('Simulando descarga de PDF. En un entorno real se iniciaría la descarga.');
+
+        // Lógica de descarga real (descomentar para entorno funcional)
+        /*
+        try {
+            const token = localStorage.getItem('token');
+            const response = await fetch(`/api/pdf/patient/${selectedPatient}`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+
+            if (!response.ok) throw new Error('Error al generar PDF');
+
+            const blob = await response.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `historia_clinica_${selectedPatient}.pdf`;
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            document.body.removeChild(a);
+        } catch (error) {
+            alert('Error al descargar PDF: ' + error.message);
+        }
+        */
+    }
+
+    // --- MANEJO DE FORMULARIOS ---
+
+    document.getElementById('encounterForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const formData = new FormData(e.target);
+        const data = {
+            id_paciente: parseInt(document.getElementById('selectedPatientId').value),
+            tipo_encuentro: formData.get('tipo_encuentro'),
+            motivo_consulta: formData.get('motivo_consulta'),
+            notas_clinicas: formData.get('notas_clinicas')
+        };
+
+        try {
+            const token = localStorage.getItem('token');
+            const response = await fetch('/api/encounters', {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(data)
+            });
+
+            if (!response.ok) throw new Error('Error al crear encuentro');
+
+            const encounter = await response.json();
+            currentEncounter = encounter.id_encuentro;
+            document.getElementById('currentEncounterId').value = currentEncounter;
+
+            alert('Encuentro creado exitosamente. Ahora puede registrar Signos Vitales.');
+            document.getElementById('observationsCard').style.display = 'block';
+            document.getElementById('observationsCard').scrollIntoView({ behavior: 'smooth' });
+        } catch (error) {
+            alert('Error: ' + error.message);
+        }
+    });
+
+    document.getElementById('observationForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        if (currentEncounter === null) {
+            alert('Debe crear un encuentro clínico primero.');
+            return;
+        }
+
+        const formData = new FormData(e.target);
+        const data = {
+            id_encuentro: currentEncounter,
+            id_paciente: selectedPatient,
+            codigo_loinc: formData.get('codigo_loinc'),
+            descripcion: formData.get('descripcion'),
+            valor_numerico: formData.get('valor_numerico') ? parseFloat(formData.get('valor_numerico')) : null,
+            unidad: formData.get('unidad')
+        };
+
+        try {
+            const token = localStorage.getItem('token');
+            const response = await fetch('/api/observations', {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(data)
+            });
+
+            if (!response.ok) throw new Error('Error al crear observación');
+
+            // Simular actualización de la lista
+            const observationDisplay = document.getElementById('observationsList');
+            let currentContent = observationDisplay.innerHTML;
+            if (currentContent.includes('Las observaciones registradas aparecerán aquí')) {
+                currentContent = '<ul style="list-style: none; padding-left: 0;">';
+            } else if (!currentContent.startsWith('<ul')) {
+                currentContent = `<ul style="list-style: none; padding-left: 0;">${currentContent}</ul>`;
+            }
+
+            const value = data.valor_numerico !== null ? `(${data.valor_numerico} ${data.unidad || ''})` : '';
+            const newObsItem = `<li style="margin-bottom: 5px; color: var(--brand-dark); border-bottom: 1px dotted #e2e8f0;">• <strong>${data.descripcion}</strong> ${value} <small style="color: var(--text-light); margin-left: 10px;">(Código: ${data.codigo_loinc})</small></li>`;
+
+            // Si ya es una lista, añádelo, sino reemplaza el mensaje inicial
+            if (currentContent.startsWith('<ul')) {
+                observationDisplay.innerHTML = currentContent.replace('</ul>', `${newObsItem}</ul>`);
+            } else {
+                observationDisplay.innerHTML = `<ul style="list-style: none; padding-left: 0;">${newObsItem}</ul>`;
+            }
+
+
+            alert('Observación registrada exitosamente');
+            e.target.reset(); // Limpia el formulario
+            document.getElementById('observationsCard').scrollIntoView({ behavior: 'smooth' });
+
+
+        } catch (error) {
+            alert('Error: ' + error.message);
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+       
+    <meta charset="UTF-8">
+       
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Login - Sistema HCE</title>
+       
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300,400,500,700,900&display=swap" rel="stylesheet">
+       
+        <style>
+        /* --- PALETA DE COLORES Y VARIABLES (Hospital Theme V4 - Login) --- */
+        :root {
+            --primary: #0277bd;
+            /* Azul Profundo */
+            --primary-dark: #01579b;
+            /* Azul Oscuro (Texto del Logo) */
+            --accent: #ffb300;
+            /* Amarillo/Ámbar para botones de acción */
+            --danger: #e53935;
+            /* Rojo para errores */
+            --bg-body: #eceff1;
+            /* Fondo general de la página */
+            --bg-card: #ffffff;
+            /* Fondo de la tarjeta de login */
+            --text-main: #263238;
+            /* Texto principal oscuro */
+            --shadow-md: 0 4px 10px rgba(0, 0, 0, 0.1);
+            --radius: 10px;
+        }
+
+        /* --- ESTILOS DE CUERPO Y CONTENEDOR --- */
+        .login-body {
+            background-color: var(--bg-body);
+            font-family: 'Roboto', sans-serif;
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .login-container {
+            padding: 20px;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        /* --- TARJETA DE LOGIN --- */
+        .login-card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-md);
+            padding: 2rem;
+            border-top: 5px solid var(--primary);
+        }
+
+        /* --- ENCABEZADO --- */
+        .login-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .login-header h1 {
+            margin: 0 0 0.5rem 0;
+            font-size: 1.8rem;
+            color: var(--primary-dark);
+            font-weight: 700;
+        }
+
+        .login-header p {
+            margin: 0;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* --- FORMULARIO Y GRUPOS --- */
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.4rem;
+            font-weight: 500;
+            color: var(--text-main);
+            font-size: 0.9rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid #cfd8dc;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .form-group input:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(2, 119, 189, 0.2);
+            /* Sombra de enfoque azul */
+        }
+
+        /* --- BOTÓN --- */
+        .btn {
+            padding: 0.85rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 1.05rem;
+            transition: background-color 0.2s, transform 0.2s;
+        }
+
+        .btn-primary {
+            background-color: var(--accent);
+            color: var(--text-main);
+        }
+
+        .btn-primary:hover {
+            background-color: #fdd835;
+            /* Amarillo más claro */
+            transform: translateY(-1px);
+        }
+
+        .btn-block {
+            display: block;
+            width: 100%;
+            margin-top: 1.5rem;
+        }
+
+        /* --- MENSAJE DE ERROR --- */
+        .error-message {
+            background-color: rgba(229, 57, 53, 0.1);
+            /* Fondo rojo claro */
+            color: var(--danger);
+            border: 1px solid var(--danger);
+            padding: 10px;
+            border-radius: 4px;
+            margin-top: 1rem;
+            text-align: center;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+    </style>
+</head>
+
+<body class="login-body">
+        <div class="login-container">
+                <div class="login-card">
+                        <div class="login-header">
+                                <h1>🏥 Sistema HCE</h1>
+                                <p>Historia Clínica Electrónica Interoperable</p>
+                            </div>
+
+                        <form id="loginForm" class="login-form">
+                                <div class="form-group">
+                                        <label for="username">Usuario</label>
+                                        <input type="text" id="username" name="username" required
+                        placeholder="Ingrese su usuario"                         autocomplete="username">
+                                    </div>
+
+                                <div class="form-group">
+                                        <label for="password">Contraseña</label>
+                                        <input type="password" id="password" name="password" required
+                        placeholder="Ingrese su contraseña"                         autocomplete="current-password">
+                                    </div>
+
+                                <div id="errorMessage" class="error-message" style="display: none;"></div>
+
+                                <button type="submit" class="btn btn-primary btn-block">
+                                        Iniciar Sesión
+                                    </button>
+                            </form>
+                    </div>
+            </div>
+
+       
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const errorDiv = document.getElementById('errorMessage');
+
+            // Limpiar mensaje de error
+            errorDiv.textContent = '';
+            errorDiv.style.display = 'none';
+
+            try {
+                // Crear FormData para OAuth2
+                const formData = new FormData();
+                formData.append('username', username);
+                formData.append('password', password);
+
+                const response = await fetch('/auth/token', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    // Intentar leer el error del cuerpo de la respuesta si está disponible
+                    const errorData = await response.json().catch(() => ({ detail: 'Error de conexión o servidor.' }));
+
+                    if (errorData.detail === "Unauthorized") {
+                        throw new Error('Credenciales incorrectas. Verifique su usuario y contraseña.');
+                    }
+
+                    throw new Error(errorData.detail || `Error ${response.status}: Intente de nuevo.`);
+                }
+
+                const data = await response.json();
+
+                // Guardar token
+                localStorage.setItem('token', data.access_token);
+
+                // Obtener información del usuario
+                const userResponse = await fetch('/auth/me', {
+                    headers: {
+                        'Authorization': `Bearer ${data.access_token}`
+                    }
+                });
+
+                const userData = await userResponse.json();
+                localStorage.setItem('user', JSON.stringify(userData));
+
+                // Redirigir según rol
+                const dashboards = {
+                    'paciente': '/dashboard/patient',
+                    'admisionista': '/dashboard/admissions',
+                    'medico': '/dashboard/doctor',
+                    'historificacion': '/dashboard/records',
+                    'admin': '/dashboard/admin'
+                };
+
+                window.location.href = dashboards[userData.rol] || '/';
+
+            } catch (error) {
+                errorDiv.textContent = error.message;
+                errorDiv.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+
+</html>

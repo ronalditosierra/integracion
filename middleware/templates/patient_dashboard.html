@@ -1,0 +1,655 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard Paciente - Sistema HCE{% endblock %}
+
+{% block content %}
+<style>
+    /* --- PALETA DE COLORES Y VARIABLES (Hospital Theme V2 - Mejorado) --- */
+    :root {
+        --primary: #0277bd;
+        /* Azul Profundo, confiable (Material Blue 700) */
+        --primary-light: #4fc3f7;
+        /* Azul Claro de Acero */
+        --primary-dark: #01579b;
+        /* Azul Oscuro para texto y hover */
+        --secondary: #607d8b;
+        /* Gris Azulado profesional */
+        --accent: #ffb300;
+        /* Amarillo/Ámbar para alertas no críticas */
+        --success: #43a047;
+        /* Verde para estabilidad */
+        --danger: #e53935;
+        /* Rojo para diagnósticos críticos */
+        --bg-body: #eceff1;
+        /* Fondo general más limpio */
+        --bg-card: #ffffff;
+        /* Fondo de tarjetas */
+        --text-main: #263238;
+        /* Texto principal oscuro (Blue Grey 900) */
+        --text-muted: #78909c;
+        /* Texto secundario */
+        --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.18);
+        --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.1), 0 2px 4px rgba(0, 0, 0, 0.08);
+        --radius: 10px;
+    }
+
+    /* --- ESTILOS GENERALES Y TIPOGRAFÍA --- */
+    body {
+        background-color: var(--bg-body);
+        font-family: 'Roboto', 'Segoe UI', system-ui, -apple-system, sans-serif;
+        color: var(--text-main);
+        padding-top: 1rem;
+        /* Espaciado general */
+    }
+
+    strong {
+        font-weight: 600;
+    }
+
+    /* --- HEADER Y BOTONES --- */
+    .dashboard-header {
+        background: var(--primary-dark);
+        color: white;
+        padding: 2rem;
+        border-radius: var(--radius);
+        margin-bottom: 2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: var(--shadow-md);
+        gap: 1.5rem;
+    }
+
+    .dashboard-header h2 {
+        margin: 0;
+        font-weight: 700;
+        font-size: 2rem;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .dashboard-header h2::before {
+        content: '🏥';
+        /* Emoji de hospital más limpio */
+        font-size: 1.8rem;
+        opacity: 0.9;
+    }
+
+    .header-actions {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+    }
+
+    /* Botones */
+    .btn {
+        padding: 0.75rem 1.5rem;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 500;
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.95rem;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn-primary {
+        background-color: var(--accent);
+        color: var(--text-main);
+        font-weight: 700;
+    }
+
+    .btn-primary:hover {
+        background-color: #fdd835;
+        /* Amarillo más claro */
+        transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+        background-color: var(--primary);
+        color: white;
+    }
+
+    .btn-secondary:hover {
+        background-color: var(--primary-light);
+        color: var(--text-main);
+    }
+
+    /* --- GRID LAYOUT PRINCIPAL --- */
+    .dashboard-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        /* Más espacio para la información de la historia */
+        gap: 1.5rem;
+        padding-bottom: 2rem;
+    }
+
+    .dashboard-main {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    /* --- TARJETAS --- */
+    .card {
+        background: var(--bg-card);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow-sm);
+        overflow: hidden;
+        border: 1px solid #cfd8dc;
+        display: flex;
+        flex-direction: column;
+        transition: box-shadow 0.3s ease, transform 0.3s ease;
+    }
+
+    .card:hover {
+        box-shadow: var(--shadow-md);
+    }
+
+    .card-header {
+        background-color: var(--bg-body);
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid #cfd8dc;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .card-header h3 {
+        margin: 0;
+        color: var(--primary);
+        font-size: 1.1rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .card-body {
+        padding: 1.5rem;
+        flex-grow: 1;
+    }
+
+    /* --- DATOS PERSONALES Y SIGNOS VITALES (info-grid) --- */
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 1rem;
+    }
+
+    .info-item {
+        background-color: #f5f5f5;
+        /* Gris muy claro */
+        padding: 0.8rem 1rem;
+        border-radius: 6px;
+        font-size: 0.9rem;
+        line-height: 1.4;
+        border-left: 4px solid var(--primary-light);
+    }
+
+    .info-item strong {
+        display: block;
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        margin-bottom: 2px;
+        text-transform: uppercase;
+    }
+
+    /* Signos Vitales (Re-estilizado) */
+    #vitalSigns .info-item {
+        border-left-color: var(--success);
+    }
+
+    /* --- TIMELINE DE ENCUENTROS (CONSULTAS) --- */
+    .encounters-timeline {
+        position: relative;
+        padding: 0 0 0 1.5rem;
+        border-left: 2px solid #b0bec5;
+        /* Línea de tiempo más sutil */
+    }
+
+    .encounter-item {
+        display: flex;
+        align-items: flex-start;
+        padding: 1rem 0;
+        border-bottom: 1px dashed #e0e0e0;
+        position: relative;
+    }
+
+    .encounter-item:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+
+    /* Punto en la línea de tiempo */
+    .encounter-item::before {
+        content: '';
+        position: absolute;
+        left: -1.7rem;
+        top: 1.5rem;
+        width: 10px;
+        height: 10px;
+        background: var(--primary);
+        border-radius: 50%;
+        border: 3px solid var(--bg-body);
+        z-index: 10;
+    }
+
+    .encounter-date {
+        min-width: 140px;
+        flex-shrink: 0;
+        color: var(--primary-dark);
+        font-weight: 700;
+        font-size: 0.9rem;
+    }
+
+    .encounter-content {
+        flex-grow: 1;
+        padding-left: 1rem;
+    }
+
+    .encounter-content h4 {
+        margin: 0 0 0.5rem 0;
+        color: var(--primary);
+        font-size: 1rem;
+        font-weight: 700;
+    }
+
+    .encounter-content p {
+        margin: 0.2rem 0;
+        font-size: 0.85rem;
+        color: var(--text-muted);
+    }
+
+    .sede-badge {
+        background-color: var(--secondary);
+        color: white;
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-size: 0.7rem;
+        font-weight: 500;
+        margin-left: 5px;
+        display: inline-block;
+    }
+
+    /* --- DIAGNÓSTICOS --- */
+    #activeDiagnostics ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    #activeDiagnostics li {
+        padding: 0.75rem 0;
+        border-bottom: 1px solid #e0e0e0;
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        font-size: 0.95rem;
+    }
+
+    #activeDiagnostics li:last-child {
+        border-bottom: none;
+    }
+
+    #activeDiagnostics li::before {
+        content: '•';
+        color: var(--danger);
+        font-size: 1.5rem;
+        line-height: 0;
+        margin-top: 0.4rem;
+        font-weight: 900;
+    }
+
+    /* Estado de carga y error */
+    .loading-state,
+    .error {
+        text-align: center;
+        padding: 2rem;
+        color: var(--text-muted);
+    }
+
+    .error {
+        color: var(--danger);
+        font-weight: 500;
+    }
+
+    /* Responsividad */
+    @media (max-width: 992px) {
+        .dashboard-grid {
+            grid-template-columns: 1fr;
+            /* Una sola columna en pantallas pequeñas */
+        }
+
+        .dashboard-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .header-actions {
+            justify-content: flex-start;
+            width: 100%;
+        }
+
+        .encounter-date {
+            min-width: 100px;
+        }
+
+        .encounter-item {
+            flex-direction: column;
+        }
+
+        .encounter-date {
+            align-self: flex-start;
+            min-width: auto;
+            margin-bottom: 0.5rem;
+        }
+
+        .encounter-content {
+            padding-left: 0;
+        }
+    }
+</style>
+
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <h2>Mi Historia Clínica Electrónica</h2>
+        <div class="header-actions">
+            <button onclick="window.location.href='/change-password'" class="btn btn-secondary">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+                Cambiar Contraseña
+            </button>
+            <button onclick="downloadPDF()" class="btn btn-primary">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <line x1="16" y1="13" x2="8" y2="13"></line>
+                    <line x1="16" y1="17" x2="8" y2="17"></line>
+                    <polyline points="10 9 9 9 8 9"></polyline>
+                </svg>
+                Descargar Historia (PDF)
+            </button>
+        </div>
+    </div>
+
+    <div class="dashboard-grid">
+        <div class="dashboard-main">
+            <div class="card">
+                <div class="card-header">
+                    <h3>👤 Información de Paciente</h3>
+                </div>
+                <div class="card-body" id="patientInfo">
+                    <div class="loading-state">
+                        <p>Cargando información personal...</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3>🏥 Historial de Consultas (Recientes)</h3>
+                </div>
+                <div class="card-body">
+                    <div id="encountersList" class="encounters-timeline">
+                        <div class="loading-state">
+                            <p>Cargando historial de encuentros...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="dashboard-sidebar">
+            <div class="card" style="margin-bottom: 1.5rem;">
+                <div class="card-header">
+                    <h3>🫀 Signos Vitales Recientes</h3>
+                </div>
+                <div class="card-body" id="vitalSigns">
+                    <div class="loading-state">
+                        <p>Cargando signos...</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3>🚨 Diagnósticos Activos/Crónicos</h3>
+                </div>
+                <div class="card-body" id="activeDiagnostics">
+                    <div class="loading-state">
+                        <p>Cargando diagnósticos...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Se mantiene la Lógica de Fetching y Renderizado original.
+    let patientId = null;
+
+    async function loadPatientData() {
+        try {
+            const token = localStorage.getItem('token');
+
+            // Obtener datos del paciente
+            const response = await fetch('/api/patients', {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+
+            const patients = await response.json();
+            const patientInfoDiv = document.getElementById('patientInfo');
+
+            if (patients.length > 0) {
+                const patient = patients[0];
+                patientId = patient.id_paciente;
+
+                patientInfoDiv.innerHTML = `
+                <div class="info-grid">
+                    <div class="info-item"><strong>Nombre Completo</strong> ${patient.nombres} ${patient.apellidos}</div>
+                    <div class="info-item"><strong>Identificación</strong> ${patient.tipo_identificacion} ${patient.identificacion}</div>
+                    <div class="info-item"><strong>Fecha Nacimiento</strong> ${new Date(patient.fecha_nacimiento).toLocaleDateString()}</div>
+                    <div class="info-item"><strong>Edad</strong> ${new Date().getFullYear() - new Date(patient.fecha_nacimiento).getFullYear()} años</div>
+                    <div class="info-item"><strong>Género</strong> ${patient.genero}</div>
+                    <div class="info-item"><strong>Teléfono</strong> ${patient.telefono || 'N/A'}</div>
+                    <div class="info-item"><strong>Email</strong> ${patient.email || 'N/A'}</div>
+                </div>
+                `;
+
+                await Promise.all([
+                    loadEncounters(patientId),
+                    loadObservations(patientId),
+                    loadDiagnostics(patientId)
+                ]);
+            } else {
+                patientInfoDiv.innerHTML = '<p class="error">No se encontraron datos de paciente.</p>';
+            }
+        } catch (error) {
+            console.error('Error cargando datos:', error);
+            document.getElementById('patientInfo').innerHTML = '<p class="error">Error cargando información personal</p>';
+        }
+    }
+
+    async function loadEncounters(patientId) {
+        try {
+            const token = localStorage.getItem('token');
+            const response = await fetch(`/api/encounters?patient_id=${patientId}`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const encounters = await response.json();
+            const encountersListDiv = document.getElementById('encountersList');
+
+            if (encounters.length === 0) {
+                encountersListDiv.innerHTML = '<p class="loading-state">No hay consultas registradas en su historial.</p>';
+                return;
+            }
+
+            let html = '';
+            for (const enc of encounters.slice(0, 10)) {
+                const date = new Date(enc.fecha_hora);
+                const dateStr = date.toLocaleDateString('es-CO', { day: '2-digit', month: 'short', year: 'numeric' });
+                const timeStr = date.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
+
+                html += `
+                <div class="encounter-item">
+                    <div class="encounter-date">
+                        ${dateStr.replace('.', '')}<br>
+                        ${timeStr}
+                    </div>
+                    <div class="encounter-content">
+                        <h4>${enc.tipo_encuentro.toUpperCase()}</h4>
+                        <p><strong>Médico:</strong> ${enc.doctor_nombre || 'N/A'}</p>
+                        <p><strong>Sede:</strong> <span class="sede-badge">${enc.sede_nombre}</span></p>
+                        <p><strong>Motivo:</strong> ${enc.motivo_consulta || 'N/A'}</p>
+                    </div>
+                </div>
+                `;
+            }
+            encountersListDiv.innerHTML = html;
+        } catch (error) {
+            console.error('Error cargando encuentros:', error);
+            document.getElementById('encountersList').innerHTML = '<p class="error">Error cargando consultas</p>';
+        }
+    }
+
+    async function loadObservations(patientId) {
+        try {
+            const token = localStorage.getItem('token');
+            const response = await fetch(`/api/encounters?patient_id=${patientId}`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const encounters = await response.json();
+
+            let allObs = [];
+            for (let enc of encounters.slice(0, 3)) { // Últimos 3 encuentros
+                const detResponse = await fetch(`/api/encounters/${enc.id_encuentro}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const details = await detResponse.json();
+                if (details.observaciones) {
+                    allObs = allObs.concat(details.observaciones.map(o => ({ ...o, fecha: enc.fecha_hora })));
+                }
+            }
+
+            const commonLOINCs = ['8480-6', '8462-4', '8867-4', '8310-5', '29463-7', '8302-2']; // PA Sistólica, Diastólica, Frecuencia Cardíaca, T° Corporal, Peso, Altura
+            const latestObs = {};
+
+            allObs.sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
+
+            allObs.forEach(obs => {
+                if (commonLOINCs.includes(obs.codigo_loinc) && !latestObs[obs.codigo_loinc]) {
+                    latestObs[obs.codigo_loinc] = obs;
+                }
+            });
+
+            const filteredObs = Object.values(latestObs);
+
+            if (filteredObs.length === 0) {
+                document.getElementById('vitalSigns').innerHTML = '<p class="loading-state">No hay signos vitales recientes.</p>';
+                return;
+            }
+
+            let html = '<div class="info-grid">';
+            filteredObs.slice(0, 6).forEach(obs => {
+                const displayDesc = obs.descripcion.split(' (')[0];
+                html += `
+                    <div class="info-item">
+                        <strong>${displayDesc}</strong> 
+                        ${obs.valor_numerico} ${obs.unidad || ''}
+                        <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 3px;">
+                            Últ. Medida: ${new Date(obs.fecha).toLocaleDateString()}
+                        </div>
+                    </div>
+                `;
+            });
+            html += '</div>';
+            document.getElementById('vitalSigns').innerHTML = html;
+        } catch (error) {
+            console.error('Error cargando observaciones:', error);
+            document.getElementById('vitalSigns').innerHTML = '<p class="error">Error cargando signos vitales</p>';
+        }
+    }
+
+    async function loadDiagnostics(patientId) {
+        try {
+            const token = localStorage.getItem('token');
+            const response = await fetch(`/api/encounters?patient_id=${patientId}`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const encounters = await response.json();
+            const activeDiagnosticsDiv = document.getElementById('activeDiagnostics');
+
+            let allDiag = [];
+            for (let enc of encounters.slice(0, 5)) { // Últimos 5 encuentros
+                const detResponse = await fetch(`/api/encounters/${enc.id_encuentro}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const details = await detResponse.json();
+                if (details.diagnosticos) {
+                    details.diagnosticos.forEach(d => {
+                        const existing = allDiag.find(item => item.codigo_icd10 === d.codigo_icd10);
+                        if (!existing) {
+                            allDiag.push(d);
+                        }
+                    });
+                }
+            }
+
+            if (allDiag.length === 0) {
+                activeDiagnosticsDiv.innerHTML = '<p class="loading-state">No hay diagnósticos activos o crónicos registrados.</p>';
+                return;
+            }
+
+            let html = '<ul>';
+            allDiag.slice(0, 5).forEach(diag => {
+                html += `<li><strong>${diag.codigo_icd10}:</strong> ${diag.descripcion}</li>`;
+            });
+            html += '</ul>';
+            activeDiagnosticsDiv.innerHTML = html;
+        } catch (error) {
+            console.error('Error cargando diagnósticos:', error);
+            document.getElementById('activeDiagnostics').innerHTML = '<p class="error">Error cargando diagnósticos</p>';
+        }
+    }
+
+    async function downloadPDF() {
+        if (!patientId) {
+            alert('La información del paciente aún se está cargando. Por favor, espere un momento.');
+            return;
+        }
+
+        try {
+            const token = localStorage.getItem('token');
+            const response = await fetch(`/api/pdf/patient/${patientId}`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+
+            if (!response.ok) throw new Error('Error al generar PDF. Código de estado: ' + response.status);
+
+            const blob = await response.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `historia_clinica_${patientId}.pdf`;
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            document.body.removeChild(a);
+        } catch (error) {
+            alert('Error al descargar PDF: ' + error.message);
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => loadPatientData());
+</script>
+{% endblock %}
